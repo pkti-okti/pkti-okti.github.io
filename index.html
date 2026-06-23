@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PKTI Daily Report System</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Library (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<div class="navbar">
+  <div class="nav-brand">
+    <h1>📊 PKTI Daily Report System</h1>
+    <p>Sistem Laporan Harian Teknologi Informasi</p>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('form', this)">✏️ Input</button>
+    <button class="nav-tab" onclick="showPage('dashboard', this)">📈 Dashboard</button>
+    <button class="nav-tab" onclick="showPage('history', this)">📋 Riwayat</button>
+    <button class="nav-tab" onclick="showPage('settings', this)">⚙️ Pengaturan</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="sync-badge disconnected" id="sync-badge" onclick="syncFromSheets(true)">
+      ⚫ Tidak Terhubung
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE: INPUT LAPORAN ========== -->
+<div id="page-form" class="page active">
+  <div class="page-header">
+    <div>
+      <h2>Input Laporan Harian</h2>
+      <p>Isi data Executive Daily PKTI</p>
+    </div>
+    <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+  </div>
+
+  <!-- Info Umum -->
+  <div class="card">
+    <div class="card-title">📅 Informasi Umum</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Tanggal Laporan *</label>
+        <input type="date" id="f-tanggal">
+      </div>
+      <div class="form-group">
+        <label>Dibuat oleh</label>
+        <input type="text" id="f-author" placeholder="Nama petugas">
+      </div>
+    </div>
+  </div>
+
+  <!-- PKTI KP -->
+  <div class="card">
+    <div class="card-title">🏢 Tiket Keluhan — PKTI KP</div>
+    <div class="form-grid-3" style="margin-bottom:16px">
+      <div class="form-group"><label>Tiket Masuk</label><input type="number" id="f-kp-masuk" min="0" placeholder="0"></div>
+      <div class="form-group"><label>Outstanding</label><input type="number" id="f-kp-outstanding" min="0" placeholder="0"></div>
+      <div class="form-group"><label>SLA Breached</label><input type="number" id="f-kp-sla" min="0" placeholder="0"></div>
+      <div class="form-group"><label>Unassigned</label><input type="number" id="f-kp-unassigned" min="0" placeholder="0"></div>
+    </div>
+    <div class="section-title">Isu Dominan PKTI KP</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Kepesertaan</label><textarea id="f-isu-kepesertaan" placeholder="Jelaskan isu kepesertaan..."></textarea></div>
+      <div class="form-group"><label>Pelayanan</label><textarea id="f-isu-pelayanan" placeholder="Jelaskan isu pelayanan..."></textarea></div>
+      <div class="form-group"><label>Keuangan</label><textarea id="f-isu-keuangan" placeholder="Jelaskan isu keuangan..."></textarea></div>
+      <div class="form-group"><label>Non-Core</label><textarea id="f-isu-noncore" placeholder="Jelaskan isu non-core..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- PKTI Wilayah -->
+  <div class="card">
+    <div class="card-title">🗺️ Tiket Keluhan — PKTI Wilayah</div>
+    <div class="form-grid-3" style="margin-bottom:16px">
+      <div class="form-group"><label>Tiket Masuk</label><input type="number" id="f-wil-masuk" min="0" placeholder="0"></div>
+      <div class="form-group"><label>Outstanding</label><input type="number" id="f-wil-outstanding" min="0" placeholder="0"></div>
+      <div class="form-group"><label>SLA Breached</label><input type="number" id="f-wil-sla" min="0" placeholder="0"></div>
+    </div>
+    <div class="section-title">Highlight Wilayah Tertinggi</div>
+    <div class="wilayah-grid" style="margin-bottom:16px">
+      <div class="form-group">
+        <label>Wilayah #1</label>
+        <input type="text" id="f-wil1-name" placeholder="cth: TI Kepwil VI">
+        <input type="number" id="f-wil1-val" min="0" placeholder="Jumlah tiket" style="margin-top:6px">
+      </div>
+      <div class="form-group">
+        <label>Wilayah #2</label>
+        <input type="text" id="f-wil2-name" placeholder="cth: TI Kepwil V">
+        <input type="number" id="f-wil2-val" min="0" placeholder="Jumlah tiket" style="margin-top:6px">
+      </div>
+      <div class="form-group">
+        <label>Wilayah #3</label>
+        <input type="text" id="f-wil3-name" placeholder="cth: TI Kepwil VII">
+        <input type="number" id="f-wil3-val" min="0" placeholder="Jumlah tiket" style="margin-top:6px">
+      </div>
+    </div>
+    <div class="section-title">Isu Dominan PKTI Wilayah</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Isu #1</label><input type="text" id="f-wil-isu1" placeholder="cth: Pengelolaan Hak Akses Aplikasi"></div>
+      <div class="form-group"><label>Isu #2</label><input type="text" id="f-wil-isu2" placeholder="cth: Instalasi dan Konfigurasi Software"></div>
+      <div class="form-group full"><label>Isu #3</label><input type="text" id="f-wil-isu3" placeholder="cth: Layanan Pembuatan Cons ID Baru"></div>
+    </div>
+  </div>
+
+  <!-- Daily Monitoring -->
+  <div class="card">
+    <div class="card-title">🔍 Daily Monitoring</div>
+    <div class="monitoring-grid">
+      <div class="monitor-item">
+        <div class="monitor-label">Integrasi Sistem Bridging Rumah Sakit</div>
+        <select id="f-mon-rs"><option value="Normal">✅ Normal</option><option value="Gangguan">⚠️ Gangguan</option><option value="Down">🔴 Down</option></select>
+        <input type="text" id="f-mon-rs-note" placeholder="Catatan (opsional)">
+      </div>
+      <div class="monitor-item">
+        <div class="monitor-label">Integrasi Sistem Bridging Antrian Online</div>
+        <select id="f-mon-antrian"><option value="Normal">✅ Normal</option><option value="Gangguan">⚠️ Gangguan</option><option value="Down">🔴 Down</option></select>
+        <input type="text" id="f-mon-antrian-note" placeholder="Catatan (opsional)">
+      </div>
+      <div class="monitor-item">
+        <div class="monitor-label">Proses Algoritma Verifikasi &amp; Purifikasi Klaim</div>
+        <select id="f-mon-algo"><option value="Normal">✅ Normal</option><option value="Gangguan">⚠️ Gangguan</option><option value="Down">🔴 Down</option></select>
+        <input type="text" id="f-mon-algo-note" placeholder="Catatan (opsional)">
+      </div>
+      <div class="monitor-item">
+        <div class="monitor-label">Alokasi Noka</div>
+        <select id="f-mon-noka"><option value="Normal">✅ Normal</option><option value="Gangguan">⚠️ Gangguan</option><option value="Down">🔴 Down</option></select>
+        <input type="text" id="f-mon-noka-note" placeholder="Catatan (opsional)">
+      </div>
+    </div>
+  </div>
+
+  <!-- Action of the Day -->
+  <div class="card">
+    <div class="card-title">⚡ Action of the Day</div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Action yang dilakukan hari ini</label>
+      <textarea id="f-action" style="min-height:100px"
+        placeholder="- Monitoring layanan&#10;- Percepatan penyelesaian tiket outstanding&#10;- Distribusi tiket unassigned kepada PIC terkait"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Catatan Tambahan</label>
+      <textarea id="f-catatan" placeholder="Catatan atau keterangan tambahan (opsional)"></textarea>
+    </div>
+  </div>
+
+  <div class="btn-actions">
+    <button class="btn btn-secondary" onclick="resetForm()">🗑️ Batal</button>
+    <button class="btn btn-primary" onclick="saveReport()">💾 Simpan Laporan</button>
+  </div>
+</div>
+
+<!-- ========== PAGE: DASHBOARD ========== -->
+<div id="page-dashboard" class="page">
+  <div class="page-header">
+    <div>
+      <h2>Dashboard Rekapitulasi</h2>
+      <p>Analisis dan ringkasan laporan PKTI</p>
+    </div>
+    <div class="download-btns">
+      <button class="btn btn-success btn-sm" onclick="downloadExcel()">📥 Unduh Excel</button>
+      <button class="btn btn-danger btn-sm"  onclick="downloadPDF()">📄 Unduh PDF</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <label>Periode:</label>
+    <div class="period-tabs">
+      <button class="period-tab active" onclick="setPeriod('daily', this)">Harian</button>
+      <button class="period-tab" onclick="setPeriod('weekly', this)">Mingguan</button>
+      <button class="period-tab" onclick="setPeriod('monthly', this)">Bulanan</button>
+    </div>
+    <div class="spacer"></div>
+    <label>Dari:</label>
+    <input type="date" id="dash-from" style="width:150px">
+    <label>s/d:</label>
+    <input type="date" id="dash-to" style="width:150px">
+    <button class="btn btn-primary btn-sm" onclick="renderDashboard()">🔍 Filter</button>
+  </div>
+
+  <div class="stats-grid" id="dash-stats"></div>
+
+  <div class="charts-grid">
+    <div class="chart-card"><div class="chart-title">📊 Tren Tiket Masuk</div><canvas id="chart-trend" height="200"></canvas></div>
+    <div class="chart-card"><div class="chart-title">📉 Outstanding vs SLA Breached</div><canvas id="chart-outstanding" height="200"></canvas></div>
+    <div class="chart-card"><div class="chart-title">🔵 Distribusi KP vs Wilayah</div><canvas id="chart-donut" height="200"></canvas></div>
+    <div class="chart-card"><div class="chart-title">🟢 Status Daily Monitoring</div><canvas id="chart-monitor" height="200"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Tabel Rekapitulasi</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th><th>Masuk KP</th><th>OS KP</th><th>SLA KP</th>
+            <th>Masuk Wil</th><th>OS Wil</th><th>SLA Wil</th><th>Monitor</th>
+          </tr>
+        </thead>
+        <tbody id="dash-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE: RIWAYAT ========== -->
+<div id="page-history" class="page">
+  <div class="page-header">
+    <div>
+      <h2>Riwayat Laporan</h2>
+      <p>Semua laporan yang tersimpan</p>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="renderHistory()">🔄 Refresh</button>
+  </div>
+  <div id="history-list"></div>
+</div>
+
+<!-- ========== PAGE: PENGATURAN ========== -->
+<div id="page-settings" class="page">
+  <div class="page-header">
+    <div>
+      <h2>Pengaturan</h2>
+      <p>Konfigurasi koneksi Google Sheets</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔗 Koneksi Google Sheets</div>
+    <p style="font-size:13px;color:#718096;margin-bottom:16px;line-height:1.6">
+      Hubungkan aplikasi ke Google Sheets agar data tersimpan di spreadsheet yang dapat dibagikan ke seluruh tim.
+    </p>
+    <div class="form-group">
+      <label>Google Apps Script Web App URL</label>
+      <div class="url-input-group">
+        <input type="text" id="gs-url-input" placeholder="https://script.google.com/macros/s/AKfyc.../exec">
+        <button class="btn btn-primary" onclick="saveGSURL()">💾 Simpan</button>
+        <button class="btn btn-secondary" onclick="testConnection()">🔌 Test</button>
+        <button class="btn btn-danger btn-sm" onclick="clearGSURL()">✕ Hapus</button>
+      </div>
+    </div>
+    <div class="status-row" id="conn-status-row">
+      <div class="status-dot gray" id="conn-dot"></div>
+      <span id="conn-status-text" style="font-size:13px;color:#718096">Belum dikonfigurasi</span>
+      <div class="spacer"></div>
+      <button class="btn btn-outline btn-sm" onclick="syncFromSheets(true)">🔄 Sync Sekarang</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📖 Panduan Setup Google Sheets</div>
+
+    <div class="setup-step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Buat Google Spreadsheet baru</h4>
+        <p>Buka <a href="https://sheets.google.com" target="_blank" style="color:#1a56db">sheets.google.com</a>, buat spreadsheet baru.
+          Bagikan ke tim: klik <strong>Share → Anyone with the link → Editor</strong>.</p>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Buka Google Apps Script</h4>
+        <p>Di spreadsheet klik <strong>Extensions → Apps Script</strong>. Hapus semua kode yang ada, lalu paste kode berikut:</p>
+        <pre id="gs-code-block"></pre>
+        <button class="btn btn-outline btn-sm" onclick="copyGSCode()" style="margin-top:8px">📋 Salin Kode</button>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Deploy sebagai Web App</h4>
+        <p>Klik <strong>Deploy → New Deployment</strong>. Pilih type: <strong>Web App</strong>.<br>
+          Set <strong>Execute as: Me</strong> dan <strong>Who has access: Anyone</strong>.<br>
+          Klik Deploy → salin URL yang diberikan.</p>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>Masukkan URL ke aplikasi ini</h4>
+        <p>Paste URL dari langkah 3 ke kolom di atas, klik <strong>Simpan</strong> lalu <strong>Test</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="border:1.5px solid #fed7d7">
+    <div class="card-title" style="color:#e53e3e">⚠️ Danger Zone</div>
+    <p style="font-size:13px;color:#718096;margin-bottom:14px">Hapus semua data laporan di browser ini (data di Google Sheets tidak terpengaruh).</p>
+    <button class="btn btn-danger" onclick="clearLocalData()">🗑️ Hapus Data Lokal</button>
+  </div>
+</div>
+
+<!-- ========== MODAL DETAIL ========== -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Detail Laporan</h2>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn btn-danger btn-sm" id="modal-delete-btn">🗑️ Hapus</button>
+      <button class="btn btn-secondary btn-sm" onclick="closeModalDirect()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ========== SCRIPTS ========== -->
+<script src="js/constants.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/sheets.js"></script>
+<script src="js/form.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/history.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
